@@ -51,13 +51,15 @@ type RPCServer struct {
 func NewRPCServer(ctx context.Context, wg *sync.WaitGroup, dic *di.Container, register RegisterFunc) (*RPCServer, error) {
 	var rs RPCServer
 	lc := container.LoggingClientFrom(dic.Get)
-	rpcConfig := container.ConfigurationFrom(dic.Get).GetBootstrap().RpcServer
-	if rpcConfig.Address == "" {
-		lc.Error("required rpc address")
-		return nil, errors.New("required rpc address")
+	bootstrapConfig := container.ConfigurationFrom(dic.Get).GetBootstrap()
+	rpcConfig := bootstrapConfig.RpcServer
+	addr := bootstrapConfig.RPCAddr()
+	if rpcConfig.Port == 0 {
+		lc.Error("required rpc port")
+		return nil, errors.New("required rpc port")
 	}
 
-	lis, err := net.Listen("tcp", rpcConfig.Address)
+	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		lc.Errorf("failed to listen: %v", err)
 		return nil, err
@@ -94,7 +96,7 @@ func NewRPCServer(ctx context.Context, wg *sync.WaitGroup, dic *di.Container, re
 	// registry Server
 	register(rs.S)
 
-	lc.Infof("RPC server starting ( %s )", rpcConfig.Address)
+	lc.Infof("RPC server starting ( %s )", addr)
 
 	wg.Add(1)
 	go func() {

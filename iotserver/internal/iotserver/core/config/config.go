@@ -14,6 +14,8 @@ package config
 
 import (
 	"fmt"
+	"net"
+	"strconv"
 	"strings"
 
 	bootstrapConfig "iotserver/internal/pkg/config"
@@ -27,12 +29,9 @@ type ConfigurationStruct struct {
 	// Databases 按用途归属：Metadata（元数据）/ Data（时序）。
 	Databases   map[string]bootstrapConfig.Database
 	Registry    bootstrapConfig.RegistryInfo
-	Service     bootstrapConfig.ServiceInfo
-	RpcServer   bootstrapConfig.RPCServiceInfo
 	SecretStore bootstrapConfig.SecretStoreInfo
-	WebServer   bootstrapConfig.ServiceInfo
-	// WebUI 前端静态资源目录。本地部署时指向 /opt/iotserver/ui。
-	WebUI        WebUIInfo
+	// Server 服务端监听与前端配置，对应 [Server.*] 二级表。
+	Server       ServerInfo
 	DockerManage DockerManage
 	Pprof        PprofInfo
 	// Deployment 部署形态：server 支持 Docker 驱动；embedded 以本机进程运行插件。
@@ -74,6 +73,31 @@ type ComponentLogSource struct {
 	Path string
 }
 
+// ServerInfo 服务端监听与前端配置，对应 [Server] 一级表下的
+// Service / WebServer / RpcServer / WebUI 二级表。
+type ServerInfo struct {
+	// BindAddr 所有监听服务共用的绑定地址，例如 0.0.0.0 或 127.0.0.1。
+	BindAddr  string
+	Service   bootstrapConfig.ServiceInfo
+	WebServer bootstrapConfig.ServiceInfo
+	RpcServer bootstrapConfig.RPCServiceInfo
+	WebUI     WebUIInfo
+}
+
+// listenAddr 用共享 BindAddr 和指定端口拼出监听地址；空 BindAddr 监听所有网卡。
+func (s ServerInfo) listenAddr(port int) string {
+	return net.JoinHostPort(strings.TrimSpace(s.BindAddr), strconv.Itoa(port))
+}
+
+// ServiceAddr 返回核心 HTTP 服务监听地址。
+func (s ServerInfo) ServiceAddr() string { return s.listenAddr(s.Service.Port) }
+
+// WebAddr 返回前端 Web 服务监听地址。
+func (s ServerInfo) WebAddr() string { return s.listenAddr(s.WebServer.Port) }
+
+// RPCAddr 返回驱动 RPC 服务监听地址。
+func (s ServerInfo) RPCAddr() string { return s.listenAddr(s.RpcServer.Port) }
+
 // WebUIInfo 前端静态资源目录。
 type WebUIInfo struct {
 	// BuildPath 前端构建产物目录，默认 ./cmd/iotserver-ui/build
@@ -82,7 +106,7 @@ type WebUIInfo struct {
 
 // WebBuildPath 返回前端静态资源目录。
 func (c ConfigurationStruct) WebBuildPath() string {
-	if path := strings.TrimSpace(c.WebUI.BuildPath); path != "" {
+	if path := strings.TrimSpace(c.Server.WebUI.BuildPath); path != "" {
 		return path
 	}
 	return "./cmd/iotserver-ui/build"
@@ -253,7 +277,7 @@ func (c *ConfigurationStruct) UpdateFromRaw(rawConfig interface{}) bool {
 	configuration, ok := rawConfig.(*ConfigurationStruct)
 	if ok {
 		// Check that information was successfully read from Registry
-		if configuration.Service.Port == 0 {
+		if configuration.Server.Service.Port == 0 {
 			return false
 		}
 		*c = *configuration
@@ -284,9 +308,10 @@ func (c *ConfigurationStruct) UpdateWritableFromRaw(rawWritable interface{}) boo
 func (c *ConfigurationStruct) GetBootstrap() bootstrapConfig.BootstrapConfiguration {
 	// temporary until we can make backwards-breaking configuration.toml change
 	return bootstrapConfig.BootstrapConfiguration{
+		BindAddr:    c.Server.BindAddr,
 		Clients:     c.Clients,
-		Service:     c.Service,
-		RpcServer:   c.RpcServer,
+		Service:     c.Server.Service,
+		RpcServer:   c.Server.RpcServer,
 		Registry:    c.Registry,
 		SecretStore: c.SecretStore,
 	}

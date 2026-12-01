@@ -81,7 +81,7 @@ func TestWebBuildPath(t *testing.T) {
 	if cfg.WebBuildPath() != "./cmd/iotserver-ui/build" {
 		t.Fatalf("unexpected default web build path: %q", cfg.WebBuildPath())
 	}
-	cfg.WebUI.BuildPath = "/opt/iotserver/ui"
+	cfg.Server.WebUI.BuildPath = "/opt/iotserver/ui"
 	if cfg.WebBuildPath() != "/opt/iotserver/ui" {
 		t.Fatalf("unexpected configured web build path: %q", cfg.WebBuildPath())
 	}

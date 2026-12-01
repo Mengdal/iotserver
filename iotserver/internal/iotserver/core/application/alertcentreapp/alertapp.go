@@ -254,11 +254,11 @@ func (p alertApp) UpdateAlertRule(ctx context.Context, req dtos.RuleUpdateReques
 	}
 	configapp := resourceContainer.ConfigurationFrom(p.dic.Get)
 	if !exist {
-		if err = ekuiperApp.CreateRule(ctx, dtos.GetRuleAlertEkuiperActions(configapp.Service.CallbackBaseUrl()), alertRule.Id, sql); err != nil {
+		if err = ekuiperApp.CreateRule(ctx, dtos.GetRuleAlertEkuiperActions(configapp.Server.Service.CallbackBaseUrl()), alertRule.Id, sql); err != nil {
 			return err
 		}
 	} else {
-		if err = ekuiperApp.UpdateRule(ctx, dtos.GetRuleAlertEkuiperActions(configapp.Service.CallbackBaseUrl()), alertRule.Id, sql); err != nil {
+		if err = ekuiperApp.UpdateRule(ctx, dtos.GetRuleAlertEkuiperActions(configapp.Server.Service.CallbackBaseUrl()), alertRule.Id, sql); err != nil {
 			return err
 		}
 	}

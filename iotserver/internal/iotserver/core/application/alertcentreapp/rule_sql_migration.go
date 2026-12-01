@@ -41,7 +41,7 @@ func (p alertApp) resyncAlertRuleSql() (ok bool) {
 	}
 
 	configapp := resourceContainer.ConfigurationFrom(p.dic.Get)
-	actions := dtos.GetRuleAlertEkuiperActions(configapp.Service.CallbackBaseUrl())
+	actions := dtos.GetRuleAlertEkuiperActions(configapp.Server.Service.CallbackBaseUrl())
 	ekuiper := resourceContainer.EkuiperAppFrom(p.dic.Get)
 	ok = true
 	for _, rule := range rules {

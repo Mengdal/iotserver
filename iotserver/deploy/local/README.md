@@ -228,7 +228,7 @@ Timeout = 10000
 其它本地部署相关项：
 
 ```toml
-[WebUI]
+[Server.WebUI]
 BuildPath = '/opt/iotserver/ui'
 
 [Deployment]

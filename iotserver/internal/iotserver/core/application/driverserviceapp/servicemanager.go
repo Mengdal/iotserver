@@ -446,7 +446,7 @@ func (m *driverServiceAppM) buildDriverCfg(localDefaultIp string, runPort int, d
 		if k == "Core" {
 			data := v
 			data.Address = strings.Replace(data.Address, "127.0.0.1", localDefaultIp, -1)
-			data.Address = strings.Split(data.Address, ":")[0] + ":" + strings.Split(sysConfig.RpcServer.Address, ":")[1]
+			data.Address = strings.Split(data.Address, ":")[0] + ":" + strconv.Itoa(sysConfig.Server.RpcServer.Port)
 			configuration.Clients[k] = data
 		}
 	}

@@ -356,11 +356,11 @@ func (b *Bootstrap) initClient(ctx context.Context, wg *sync.WaitGroup, dic *di.
 	})
 
 	// eKuiper 回调鉴权密钥（未配置时不校验）
-	dtos.SetCallbackToken(configuration.Service.CallbackToken)
+	dtos.SetCallbackToken(configuration.Server.Service.CallbackToken)
 	// 回调地址格式校验：配错时立即暴露，而不是等到下发规则才失败
-	if callbackUrl := configuration.Service.CallbackUrl; strings.TrimSpace(callbackUrl) != "" {
+	if callbackUrl := configuration.Server.Service.CallbackUrl; strings.TrimSpace(callbackUrl) != "" {
 		if !strings.HasPrefix(callbackUrl, "http://") && !strings.HasPrefix(callbackUrl, "https://") {
-			lc.Errorf("invalid Service.CallbackUrl %q: must start with http:// or https://", callbackUrl)
+			lc.Errorf("invalid Server.Service.CallbackUrl %q: must start with http:// or https://", callbackUrl)
 			return false
 		}
 	}

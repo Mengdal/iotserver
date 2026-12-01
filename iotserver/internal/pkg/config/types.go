@@ -15,6 +15,8 @@ package config
 
 import (
 	"fmt"
+	"net"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -26,13 +28,8 @@ type ServiceInfo struct {
 	BootTimeout int
 	// Health check interval
 	CheckInterval string
-	// Host is the hostname or IP address of the service.
-	Host string
 	// Port is the HTTP port of the service.
 	Port int
-	// ServerBindAddr specifies an IP address or hostname
-	// for ListenAndServe to bind to, such as 0.0.0.0
-	ServerBindAddr string
 	// StartupMsg specifies a string to log once service
 	// initialization and startup is completed.
 	StartupMsg string
@@ -179,7 +176,8 @@ type InsecureSecretsInfo struct {
 
 // rpc server info
 type RPCServiceInfo struct {
-	Address  string
+	// Port RPC 端口；监听地址统一取 [Server].BindAddr。
+	Port     int
 	UseTLS   bool
 	CertFile string
 	KeyFile  string
@@ -195,12 +193,24 @@ type LimitSetting struct {
 
 // BootstrapConfiguration defines the configuration elements required by the bootstrap.
 type BootstrapConfiguration struct {
+	// BindAddr 所有监听服务共用的绑定地址（来自 [Server].BindAddr）。
+	BindAddr    string
 	Clients     map[string]ClientInfo
 	Service     ServiceInfo
 	RpcServer   RPCServiceInfo
 	Config      ConfigProviderInfo
 	Registry    RegistryInfo
 	SecretStore SecretStoreInfo
+}
+
+// ServiceAddr 返回核心 HTTP 服务的监听地址。
+func (b BootstrapConfiguration) ServiceAddr() string {
+	return net.JoinHostPort(strings.TrimSpace(b.BindAddr), strconv.Itoa(b.Service.Port))
+}
+
+// RPCAddr 返回驱动 RPC 服务的监听地址。
+func (b BootstrapConfiguration) RPCAddr() string {
+	return net.JoinHostPort(strings.TrimSpace(b.BindAddr), strconv.Itoa(b.RpcServer.Port))
 }
 
 // test!!!

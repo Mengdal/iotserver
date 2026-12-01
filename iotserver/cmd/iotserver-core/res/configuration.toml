@@ -4,29 +4,31 @@ LogLevel = 'INFO'
 LogPath = 'iotserver/logs/iotserver-core.log'
 
 # ========== 服务端口 ==========
-[Service]
-Host = '0.0.0.0'
-ServerBindAddr = ''
+[Server]
+# 所有服务共用的监听地址：0.0.0.0 表示所有网卡；只允许本机访问可改 127.0.0.1
+BindAddr = '0.0.0.0'
+
+[Server.Service]
 Port = 58081
 Timeout = 45000
-# eKuiper 回调平台的地址（Docker 填服务名，本机运行填宿主机地址）
+# eKuiper 回调平台地址：必须从 eKuiper 所在环境可达。
+# 嵌入式部署：http://127.0.0.1:58081
 CallbackUrl = 'http://host.docker.internal:58081'
 # 回调密钥，留空不校验；生产建议设置为随机串
 CallbackToken = ''
 
-[WebServer]
-Host = '0.0.0.0'
+[Server.WebServer]
 Port = 3000
 Timeout = 120
 
-[RpcServer]
-Address = '0.0.0.0:57081'
+[Server.RpcServer]
+Port = 57081
 UseTLS = false
 CertFile = ''
 KeyFile = ''
 
 # ========== 前端 ==========
-[WebUI]
+[Server.WebUI]
 BuildPath = './cmd/iotserver-ui/build'
 
 # ========== 数据库 ==========
@@ -67,6 +69,15 @@ Broker = ''
 Username = ''
 Password = ''
 # 订阅刷新间隔（秒），<=0 用默认值 60
+ResyncIntervalSec = 60
+
+# iotp 多节点采集：订阅各节点 ingest/<库名>/json 汇入内部总线；BaseURL 非空自动启用。
+[Integrations.IotpCollect]
+# 静态节点补充（id=tcp://host:port），与受管网关自动发现按地址去重
+# Nodes = ['n01=tcp://10.0.0.11:1883']
+Nodes = []
+Username = ''
+Password = ''
 ResyncIntervalSec = 60
 
 # ========== 部署与插件 ==========

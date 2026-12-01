@@ -14,7 +14,6 @@ import (
 	"net/url"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 
@@ -44,8 +43,7 @@ func NoCacheAppShell() gin.HandlerFunc {
 func ProxyServer(c *gin.Context, dic *di.Container) {
 	configuration := container.ConfigurationFrom(dic.Get)
 
-	port := strconv.Itoa(configuration.Service.Port)
-	addr := configuration.Service.ServerBindAddr + ":" + port
+	addr := configuration.Server.ServiceAddr()
 
 	lc := pkgContainer.LoggingClientFrom(dic.Get)
 	parseRootUrl, err := url.Parse("http://" + addr)

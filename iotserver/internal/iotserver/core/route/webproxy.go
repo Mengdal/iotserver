@@ -10,7 +10,6 @@ import (
 	"iotserver/internal/pkg/httphelper"
 	"iotserver/internal/pkg/startup"
 	"net/http"
-	"strconv"
 	"sync"
 	"time"
 
@@ -43,13 +42,12 @@ func (b *WebBootstrap) BootstrapHandler(ctx context.Context, wg *sync.WaitGroup,
 	//pwd, _ := os.Getwd()
 	LoadWebProxyRoutes(b.router, configuration.WebBuildPath(), dic)
 
-	if configuration.WebServer.Host == "" || configuration.WebServer.Port == 0 {
-		lc.Errorf("WebServer Host is null OR port is 0")
+	if configuration.Server.WebServer.Port == 0 {
+		lc.Errorf("WebServer port is 0")
 		return false
 	}
-	port := strconv.Itoa(configuration.WebServer.Port)
-	addr := configuration.WebServer.Host + ":" + port
-	timeout := time.Second * time.Duration(configuration.WebServer.Timeout)
+	addr := configuration.Server.WebAddr()
+	timeout := time.Second * time.Duration(configuration.Server.WebServer.Timeout)
 	server := &http.Server{
 		Addr: addr,
 		// SSE 代理需要拿到原始 ResponseWriter 清写超时
@@ -73,11 +71,11 @@ func (b *WebBootstrap) BootstrapHandler(ctx context.Context, wg *sync.WaitGroup,
 
 	tip()
 	fmt.Println(color.Green("Server run at:"))
-	fmt.Printf("-  Web:   http://localhost:%d/ \r\n", configuration.WebServer.Port)
+	fmt.Printf("-  Web:   http://localhost:%d/ \r\n", configuration.Server.WebServer.Port)
 	// Swagger 只在调试模式（Pprof.Enabled=true）注册，关闭时不再打印地址。
 	if configuration.Pprof.Enabled {
 		fmt.Println(color.Green("Swagger run at:"))
-		fmt.Printf("-  Local:   http://localhost:%d/api/v1/swagger/index.html \r\n", configuration.Service.Port)
+		fmt.Printf("-  Local:   http://localhost:%d/api/v1/swagger/index.html \r\n", configuration.Server.Service.Port)
 	}
 	fmt.Printf("%s Enter Control + C Shutdown Server \r\n", time.Now().Format("2006-01-02 15:04:05"))
 

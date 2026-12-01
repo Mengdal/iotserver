@@ -7,28 +7,32 @@ LogLevel = 'INFO'
 LogPath = '/var/log/iotserver/iotserver-core.log'
 
 # ========== 服务端口 ==========
-[Service]
-Host = '0.0.0.0'
-ServerBindAddr = ''
+[Server]
+# 所有服务共用的监听地址：0.0.0.0 表示所有网卡；只允许本机访问可改 127.0.0.1
+BindAddr = '0.0.0.0'
+
+[Server.Service]
 Port = 58081
 Timeout = 45000
-# eKuiper 回调地址（本机部署直接回调本机）
+# eKuiper 回调平台地址：必须从 eKuiper 所在环境可达。
+# 本地部署（eKuiper 在 Docker、平台在宿主机）：http://host.docker.internal:58081
+# 嵌入式部署（eKuiper 为本机进程）：http://127.0.0.1:58081
+# docker-compose：http://iotserver-core:58081
 CallbackUrl = 'http://127.0.0.1:58081'
 CallbackToken = ''
 
-[WebServer]
-Host = '0.0.0.0'
+[Server.WebServer]
 Port = 3000
 Timeout = 120
 
-[RpcServer]
-Address = '0.0.0.0:57081'
+[Server.RpcServer]
+Port = 57081
 UseTLS = false
 CertFile = ''
 KeyFile = ''
 
 # ========== 前端 ==========
-[WebUI]
+[Server.WebUI]
 BuildPath = '/opt/iotserver/ui'
 
 # ========== 数据库 ==========

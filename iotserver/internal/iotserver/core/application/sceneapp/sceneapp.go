@@ -536,7 +536,7 @@ func (app *sceneApp) resyncRunningSceneActions() {
 		return
 	}
 	configapp := container.ConfigurationFrom(app.dic.Get)
-	actions := dtos.GetRuleSceneEkuiperActions(configapp.Service.CallbackBaseUrl())
+	actions := dtos.GetRuleSceneEkuiperActions(configapp.Server.Service.CallbackBaseUrl())
 	ekuiper := app.ekuiper()
 	for i := range scenes {
 		scene := scenes[i]
@@ -584,7 +584,7 @@ func (app *sceneApp) ekuiper() ekuiperclient.EkuiperClient {
 // syncEkuiperRule 创建或更新场景对应的 eKuiper 规则（动作回到平台 /api/v1/ekuiper/scene）
 func (app *sceneApp) syncEkuiperRule(ctx context.Context, sceneId, sql string) error {
 	configapp := container.ConfigurationFrom(app.dic.Get)
-	actions := dtos.GetRuleSceneEkuiperActions(configapp.Service.CallbackBaseUrl())
+	actions := dtos.GetRuleSceneEkuiperActions(configapp.Server.Service.CallbackBaseUrl())
 	ekuiper := app.ekuiper()
 	exist, err := ekuiper.RuleExist(ctx, sceneId)
 	if err != nil {

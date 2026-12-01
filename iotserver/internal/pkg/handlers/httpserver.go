@@ -7,7 +7,6 @@ import (
 	"iotserver/internal/pkg/httphelper"
 	"iotserver/internal/pkg/startup"
 	"net/http"
-	"strconv"
 	"sync"
 	"time"
 
@@ -65,13 +64,7 @@ func (b *HttpServer) BootstrapHandler(
 
 	// this allows env override to explicitly set the value used
 	// for ListenAndServe as needed for different deployments
-	port := strconv.Itoa(bootstrapConfig.Service.Port)
-	addr := bootstrapConfig.Service.ServerBindAddr + ":" + port
-	// for backwards compatibility, the Host value is the default value if
-	// the ServerBindAddr value is not specified
-	if bootstrapConfig.Service.ServerBindAddr == "" {
-		addr = bootstrapConfig.Service.Host + ":" + port
-	}
+	addr := bootstrapConfig.ServiceAddr()
 
 	timeout := time.Millisecond * time.Duration(bootstrapConfig.Service.Timeout)
 	server := &http.Server{

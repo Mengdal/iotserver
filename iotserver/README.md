@@ -25,8 +25,8 @@ make test
 | `Databases.Data.DataSource` | DuckDB 数据库文件路径（`iotp` 模式下不生效） |
 | `Databases.Data.BaseURL` / `Token` | iotp 地址与认证；`Type=iotp` 时 BaseURL 必填 |
 | `Databases.Data.Name` / `Timeout` | iotp 库名（缺省 `iotserver`）/ 请求超时（毫秒） |
-| `Service.CallbackUrl` | eKuiper 规则动作回调基地址 |
-| `Service.CallbackToken` | 回调共享密钥；非空时回调必须带 `x-callback-token` |
+| `Server.Service.CallbackUrl` | eKuiper 规则动作回调基地址 |
+| `Server.Service.CallbackToken` | 回调共享密钥；非空时回调必须带 `x-callback-token` |
 | `Pprof.Enabled` | 调试端点 `/debug/pprof`，默认关闭；同时控制 Swagger UI（开启后 `/api/v1/swagger/index.html` 可访问） |
 
 > 规则编辑器的「调试规则」调用 eKuiper 试运行接口 `/ruletest`，SSE 端口使用该接口返回的 `port`（默认 `10081`）。
