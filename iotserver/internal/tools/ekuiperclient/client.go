@@ -383,6 +383,11 @@ func (c *ekuiperClient) DeleteRule(ctx context.Context, ruleId string) error {
 			return nil
 		}
 	case http.StatusBadRequest:
+		// eKuiper 对不存在的规则返回 400 {"message":"... not found"}，
+		// 删除应保持幂等，否则从未启动过的规则永远删不掉（DB 记录会残留）。
+		if strings.Contains(strings.ToLower(string(body)), "not found") {
+			return nil
+		}
 		return errort.NewCommonEdgeX(errort.InvalidRuleJson, string(body), nil)
 	case http.StatusNotFound:
 		return nil

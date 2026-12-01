@@ -11,6 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	cronlib "github.com/robfig/cron/v3"
+
 	"iotserver/internal/dtos"
 	"iotserver/internal/iotserver/core/container"
 	interfaces "iotserver/internal/iotserver/core/interface"
@@ -62,6 +64,10 @@ const (
 )
 
 var ruleIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
+// ekuiperStoreIDPattern eKuiper 在 QoS>0 时会用规则 ID 建 checkpoint store，
+// 表名必须是合法 SQLite 标识符（字母/下划线开头，只含字母数字下划线）。
+var ekuiperStoreIDPattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 var ruleDebugIDPattern = regexp.MustCompile(`^test_[0-9]+_[0-9]+$`)
 
 // reservedRuleIDs 与 /api/v1/rule-engine 下的静态路由同名，作为规则 ID 会被路由优先匹配。
@@ -866,6 +872,9 @@ func (app *ruleEngineApp) validateRuleRequest(req dtos.RuleEngineAddRequest) err
 	if err := validateOptions(req.Options); err != nil {
 		return err
 	}
+	if err := validateQosRuleID(req.Id, req.Options.Qos); err != nil {
+		return err
+	}
 	if id := strings.TrimSpace(req.Id); id != "" {
 		if !ruleIDPattern.MatchString(id) {
 			return paramError("规则 ID 只能是 1-64 位字母、数字、下划线或中划线", nil)
@@ -873,6 +882,23 @@ func (app *ruleEngineApp) validateRuleRequest(req dtos.RuleEngineAddRequest) err
 		if isReservedRuleID(id) {
 			return paramError("规则 ID 不能使用保留字 export、debug、batch-start、batch-stop、validate、import", nil)
 		}
+	}
+	return nil
+}
+
+// validateQosRuleID eKuiper 开启 QoS>0 时会创建以规则 ID 命名的 checkpoint store；
+// ID 不是合法 SQLite 标识符时规则会在启动后立刻报 "invalid table name" 并停止。
+// 自动生成的 ID 以 r 开头（见 generateRuleID），这里只校验用户自定义 ID。
+func validateQosRuleID(id string, qos int) error {
+	if qos <= 0 {
+		return nil
+	}
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return nil
+	}
+	if !ekuiperStoreIDPattern.MatchString(id) {
+		return paramError("QoS 1/2 要求规则 ID 以字母或下划线开头，且只能包含字母、数字、下划线；请修改规则 ID 或使用 QoS 0", nil)
 	}
 	return nil
 }
@@ -895,6 +921,25 @@ func validateOptions(opts models.RuleEngineOptions) error {
 	}
 	if utf8.RuneCountInString(opts.Cron) > 64 || utf8.RuneCountInString(opts.Duration) > 64 {
 		return paramError("周期性触发策略/运行持续时间过长", nil)
+	}
+	// eKuiper 在共享流上不支持禁用缓冲区满丢弃；提前拒绝，避免下发后只报“无效的规则”。
+	if opts.DisableBufferFullDiscard != nil && *opts.DisableBufferFullDiscard {
+		return paramError("共享流 mqtt_stream 不支持禁用缓冲区满丢弃，请关闭该项", nil)
+	}
+	// 事件时间要求共享流配置 TIMESTAMP；当前 mqtt_stream 没有该配置，开启后 eKuiper 会拒绝启动。
+	if opts.IsEventTime != nil && *opts.IsEventTime {
+		return paramError("当前共享流 mqtt_stream 未配置 TIMESTAMP，无法启用事件时间", nil)
+	}
+	if cronExpr := strings.TrimSpace(opts.Cron); cronExpr != "" {
+		if _, err := cronlib.ParseStandard(cronExpr); err != nil {
+			return paramError("周期性触发策略必须是合法的 5 段 cron 表达式，例如 */5 * * * *", nil)
+		}
+	}
+	if duration := strings.TrimSpace(opts.Duration); duration != "" {
+		// eKuiper 用 Go time.ParseDuration 解析，提前校验避免规则静默按计划外方式运行。
+		if _, err := time.ParseDuration(duration); err != nil {
+			return paramError("运行持续时间格式不合法，例如 1h、30m、5s", nil)
+		}
 	}
 	return nil
 }
@@ -1072,7 +1117,9 @@ func (app *ruleEngineApp) ensureRuleIDAvailable(ctx context.Context, id string, 
 // generateRuleID 生成同时避开平台规则表和 eKuiper 的 ID（告警/场景规则也占用 eKuiper ID 空间）。
 func (app *ruleEngineApp) generateRuleID(ctx context.Context, ekuiper ekuiperclient.EkuiperClient) (string, error) {
 	for i := 0; i < 10; i++ {
-		id := utils.RandomNum()
+		// 前缀 r：eKuiper 在 QoS>0 时用规则 ID 建 checkpoint store，纯数字 ID 不是
+		// 合法 SQLite 标识符，会让规则启动后立刻报 invalid table name。
+		id := "r" + utils.RandomNum()
 		list, total, err := app.dbClient.WithCtx(tenant.Platform(ctx)).RuleEngineSearch(0, 1,
 			dtos.RuleEngineSearchQueryRequest{BaseSearchConditionQuery: dtos.BaseSearchConditionQuery{Id: id}})
 		if err != nil {

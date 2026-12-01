@@ -17,14 +17,14 @@ export const RuleOptionsPanel: React.FC = () => (
         <Form.Item label={t('缓存大小')} name={['options', 'bufferLength']} tooltip={t('规则内部缓冲区的消息条数')}>
           <InputNumber min={1} max={10000000} precision={0} style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item label={t('流的 QoS')} name={['options', 'qos']} tooltip={t('规则内部数据流传递的 QoS')}>
+        <Form.Item label={t('流的 QoS')} name={['options', 'qos']} tooltip={t('规则内部数据流传递的 QoS；QoS 1/2 要求规则 ID 以字母或下划线开头')}>
           <Select options={[{ value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' }]} />
         </Form.Item>
         <Form.Item label={t('检查点间隔')} name={['options', 'checkpointInterval']} tooltip={t('单位毫秒；0 表示使用 eKuiper 默认值')}>
           <InputNumber min={0} precision={0} style={{ width: '100%' }} />
         </Form.Item>
-        <Form.Item label={t('周期性触发策略')} name={['options', 'cron']} tooltip={t('可选，cron 表达式；填写后规则按计划运行')}>
-          <Input placeholder="0 0 * * * *" allowClear />
+        <Form.Item label={t('周期性触发策略')} name={['options', 'cron']} tooltip={t('5 段 cron 表达式（分 时 日 月 周），填写后规则按计划运行')}>
+          <Input placeholder="*/5 * * * *" allowClear />
         </Form.Item>
         <Form.Item label={t('运行持续时间')} name={['options', 'duration']} tooltip={t('可选，例如 1h、30m；填写后规则运行指定时长')}>
           <Input placeholder={t('例如 1h')} allowClear />
@@ -35,8 +35,8 @@ export const RuleOptionsPanel: React.FC = () => (
         <Form.Item label={t('是否发送元数据')} name={['options', 'sendMetaToSink']} valuePropName="checked">
           <Switch checkedChildren={t('是')} unCheckedChildren={t('否')} />
         </Form.Item>
-        <Form.Item label={t('禁用缓存区满时丢弃数据')} name={['options', 'disableBufferFullDiscard']} valuePropName="checked">
-          <Switch checkedChildren={t('是')} unCheckedChildren={t('否')} />
+        <Form.Item label={t('禁用缓存区满时丢弃数据')} name={['options', 'disableBufferFullDiscard']} valuePropName="checked" tooltip={t('当前共享流 mqtt_stream 不支持该选项')}>
+          <Switch disabled checkedChildren={t('是')} unCheckedChildren={t('否')} />
         </Form.Item>
         <Form.Item label={t('是否发送错误')} name={['options', 'sendError']} valuePropName="checked">
           <Switch checkedChildren={t('是')} unCheckedChildren={t('否')} />
@@ -48,11 +48,11 @@ export const RuleOptionsPanel: React.FC = () => (
     </Panel>
     <Panel header={t('事件时间')} key="event-time" forceRender>
       <div className="rule-options-grid rule-options-grid-2">
-        <Form.Item label={t('是否使用事件时间')} name={['options', 'isEventTime']} valuePropName="checked">
-          <Switch checkedChildren={t('是')} unCheckedChildren={t('否')} />
+        <Form.Item label={t('是否使用事件时间')} name={['options', 'isEventTime']} valuePropName="checked" tooltip={t('当前共享流未配置 TIMESTAMP，暂不支持事件时间')}>
+          <Switch disabled checkedChildren={t('是')} unCheckedChildren={t('否')} />
         </Form.Item>
-        <Form.Item label={t('事件时间延迟')} name={['options', 'lateTolerance']} tooltip={t('单位毫秒；允许的事件时间迟到范围')}>
-          <InputNumber min={0} precision={0} style={{ width: '100%' }} />
+        <Form.Item label={t('事件时间延迟')} name={['options', 'lateTolerance']} tooltip={t('当前共享流未配置 TIMESTAMP，暂不支持事件时间')}>
+          <InputNumber disabled min={0} precision={0} style={{ width: '100%' }} />
         </Form.Item>
       </div>
     </Panel>

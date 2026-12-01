@@ -156,3 +156,61 @@ func TestStoredCompiledSQL(t *testing.T) {
 		t.Fatalf("存量规则应补租户过滤, got %q", got)
 	}
 }
+
+// QoS>0 时 eKuiper 用规则 ID 做 checkpoint store 表名，纯数字/带中划线会在启动后报错停止。
+func TestValidateQosRuleID(t *testing.T) {
+	cases := []struct {
+		name    string
+		id      string
+		qos     int
+		wantErr bool
+	}{
+		{name: "QoS0 数字 ID 允许", id: "12345678", qos: 0},
+		{name: "自动生成空 ID 允许", id: "", qos: 1},
+		{name: "字母前缀允许", id: "r12345678", qos: 1},
+		{name: "下划线开头允许", id: "_rule_1", qos: 2},
+		{name: "数字开头拒绝", id: "12345678", qos: 1, wantErr: true},
+		{name: "中划线拒绝", id: "abc-def", qos: 1, wantErr: true},
+	}
+	for _, tc := range cases {
+		err := validateQosRuleID(tc.id, tc.qos)
+		if tc.wantErr && err == nil {
+			t.Fatalf("%s: 期望报错，实际通过", tc.name)
+		}
+		if !tc.wantErr && err != nil {
+			t.Fatalf("%s: 不应报错: %v", tc.name, err)
+		}
+	}
+}
+
+// eKuiper 2.4.2 对共享流的限制：cron 必须 5 段、duration 用 Go 格式、
+// 不支持 disableBufferFullDiscard、事件时间需要流配置 TIMESTAMP。
+func TestValidateOptionsEkuiperConstraints(t *testing.T) {
+	boolPtr := func(v bool) *bool { return &v }
+	cases := []struct {
+		name    string
+		opts    models.RuleEngineOptions
+		wantErr bool
+	}{
+		{name: "空选项允许", opts: models.RuleEngineOptions{}},
+		{name: "合法 5 段 cron", opts: models.RuleEngineOptions{Cron: "* * * * *"}},
+		{name: "6 段 cron 拒绝", opts: models.RuleEngineOptions{Cron: "*/5 * * * * *"}, wantErr: true},
+		{name: "非法 cron 拒绝", opts: models.RuleEngineOptions{Cron: "not a cron"}, wantErr: true},
+		{name: "合法 duration", opts: models.RuleEngineOptions{Duration: "5s"}},
+		{name: "非法 duration 拒绝", opts: models.RuleEngineOptions{Duration: "abc"}, wantErr: true},
+		{name: "共享流禁用丢弃拒绝", opts: models.RuleEngineOptions{DisableBufferFullDiscard: boolPtr(true)}, wantErr: true},
+		{name: "事件时间拒绝", opts: models.RuleEngineOptions{IsEventTime: boolPtr(true)}, wantErr: true},
+		{name: "关闭时允许", opts: models.RuleEngineOptions{
+			DisableBufferFullDiscard: boolPtr(false), IsEventTime: boolPtr(false),
+		}},
+	}
+	for _, tc := range cases {
+		err := validateOptions(tc.opts)
+		if tc.wantErr && err == nil {
+			t.Fatalf("%s: 期望报错，实际通过", tc.name)
+		}
+		if !tc.wantErr && err != nil {
+			t.Fatalf("%s: 不应报错: %v", tc.name, err)
+		}
+	}
+}
