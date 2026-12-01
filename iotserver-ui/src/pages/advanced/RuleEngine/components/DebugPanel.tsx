@@ -337,9 +337,6 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ getSql, tenantId, action
       >
         <div className="rule-field-label">
           {t('Payload')}
-          <Tooltip title={t('填写单个 JSON 对象、JSON 数组，或每行一个 JSON 对象作为 mqtt_stream 的模拟输入；租户规则的数据需要带当前租户的 tenantId。')}>
-            <QuestionCircleOutlined className="rule-help-icon" />
-          </Tooltip>
         </div>
         {!draftMockEnabled && (
           <Typography.Paragraph type="secondary" className="rule-mock-off-note">
@@ -390,7 +387,12 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ getSql, tenantId, action
         width={720}
         destroyOnClose
       >
-        <div className="rule-field-label">{t('输入数据模版')}</div>
+        <div className="rule-field-label">
+          {t('输入数据模版')}
+          <Tooltip title={t('把 SQL 结果改写为推送给应用的数据格式，用 {{.字段}} 取 SQL 输出中的字段。示例：SQL 输出 {"deviceId":"57369006","temperature":25} → 模板 {"dev":"{{.deviceId}}","temp":{{.temperature}}} → 推送 {"dev":"57369006","temp":25}。留空则原样推送。')}>
+            <QuestionCircleOutlined className="rule-help-icon" />
+          </Tooltip>
+        </div>
         <Typography.Paragraph type="secondary">
           {t('可选项，模拟 Sink 中的 Data Template，对 SQL 语句处理过后的输出，进行数据格式修改')}
         </Typography.Paragraph>
