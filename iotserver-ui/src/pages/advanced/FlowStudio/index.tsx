@@ -96,7 +96,7 @@ const FlowStudioList: React.FC = () => {
         type="info"
         showIcon
         message={t('演示模式')}
-        description={t('本页面不调用后端：草稿、部署状态与运行指标均为本地模拟；编译产物是可直接下发给 eKuiper 2.4.2 的 graph rule JSON。')}
+        description={t('本页面不调用后端：草稿、部署状态与运行指标均为本地模拟；编译产物是可直接下发给 eKuiper 的 graph rule JSON。')}
       />
 
       {flows.length === 0 && (

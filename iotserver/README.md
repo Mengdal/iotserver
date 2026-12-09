@@ -86,12 +86,12 @@ cd manifest/docker
 docker compose up -d
 
 # 推送镜像到自己的仓库：
-# make docker IMAGE=<registry>/iotserver-core:v1.0 EKUIPER_IMAGE=<registry>/iotserver-ekuiper:2.4.2
+# make docker IMAGE=<registry>/iotserver-core:v1.0 EKUIPER_IMAGE=<registry>/iotserver-ekuiper:2.4.5
 ```
 
 说明：
 
-- eKuiper 镜像名为 `iotserver-ekuiper:2.4.2`，由 `manifest/docker/ekuiper/Dockerfile` 在构建阶段从 eKuiper v2.4.2 源码编译 Kafka / InfluxDB sink 插件（官方 2.4.2 预编译插件下载返回 403）。
+- eKuiper 镜像名为 `iotserver-ekuiper:2.4.5`，由 `manifest/docker/ekuiper/Dockerfile` 在构建阶段从 eKuiper v2.4.5 源码编译 Kafka / InfluxDB sink 插件（官方 2.4.5 预编译插件下载返回 403）。
 - 首次构建需要访问 GitHub 拉取 eKuiper 源码并下载 Go 依赖；离线部署需提前构建并推送镜像。
 - `docker-compose.yml` 已开启 `KUIPER__BASIC__ENABLEPRIVATENET=true`，允许 HTTP 数据资源推送到内网地址；如只允许公网可改回 `false`。
 - Kafka / InfluxDB 仅安装 sink 插件，实际推送仍需要可访问的 Kafka broker / InfluxDB 服务。

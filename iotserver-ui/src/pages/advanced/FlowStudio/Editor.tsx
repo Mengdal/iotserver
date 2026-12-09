@@ -286,7 +286,7 @@ const FlowStudioEditor: React.FC = () => {
         ruleId: compiled.ruleId,
         semanticHash: compiled.semanticHash,
         deployedAt: new Date().toISOString(),
-        targetName: 'local-ekuiper-2.4.2',
+        targetName: 'local-ekuiper',
       },
     }
     setDoc(next)
@@ -335,7 +335,7 @@ const FlowStudioEditor: React.FC = () => {
             <span className="fs-status__dot" />
             {deployText}
           </span>
-          <span className="fs-header__target">{t('目标')}: {t('本机 eKuiper 2.4.2')}</span>
+          <span className="fs-header__target">{t('目标')}: {t('本机 eKuiper')}</span>
         </div>
 
         <Space size={6} className="fs-header__actions">

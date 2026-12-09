@@ -112,7 +112,7 @@ const DeployDialog: React.FC<DeployDialogProps> = ({
         <div className="fs-deploy__target">
           <div>
             <div className="fs-deploy__label">{t('部署目标')}</div>
-            <div className="fs-deploy__value">{t('本机 eKuiper 2.4.2')}</div>
+            <div className="fs-deploy__value">{t('本机 eKuiper')}</div>
           </div>
           <Tag color="green">{t('在线')}</Tag>
         </div>

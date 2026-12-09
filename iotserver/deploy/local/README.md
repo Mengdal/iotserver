@@ -134,7 +134,7 @@ lib/libmosquitto.so.1
 下载官方 ARM64 包：
 
 ```text
-https://github.com/lf-edge/ekuiper/releases/download/v2.4.2/kuiper-2.4.2-linux-arm64.tar.gz
+https://github.com/lf-edge/ekuiper/releases/download/v2.4.5/kuiper-2.4.5-linux-arm64.tar.gz
 ```
 
 官方包的可执行文件是 `bin/kuiperd`（`bin/kuiper` 是命令行工具）：
@@ -180,7 +180,7 @@ mkdir -p dist/iotserver-local/bin dist/iotserver-local/lib
 cp iotserver-core-linux-arm64-iotp dist/iotserver-local/bin/iotserver-core
 
 cp -R ../iotserver-ui/build dist/iotserver-local/ui
-cp -R /path/to/kuiper-2.4.2-linux-arm64 dist/iotserver-local/ekuiper
+cp -R /path/to/kuiper-2.4.5-linux-arm64 dist/iotserver-local/ekuiper
 cp mosquitto mosquitto_pub mosquitto_sub dist/iotserver-local/bin/
 cp libmosquitto.so.1 libcjson.so.1 dist/iotserver-local/lib/
 ```

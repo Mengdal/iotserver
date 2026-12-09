@@ -32,7 +32,7 @@ services:
     # 内置 Kafka / InfluxDB sink 插件；修改插件后需重新 build
     build:
       context: ./ekuiper
-    image: ${EKUIPER_IMAGE:-iotserver-ekuiper:2.4.2}
+    image: ${EKUIPER_IMAGE:-iotserver-ekuiper:2.4.5}
     ports:
       - "127.0.0.1:9081:9081"
       # 规则试运行（/ruletest）的 SSE 输出端口；规则编辑器“调试规则”使用

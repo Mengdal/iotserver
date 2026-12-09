@@ -24,10 +24,10 @@
 
 ## 部署要求
 
-1. 使用 `make docker` 构建自定义 eKuiper 镜像 `iotserver-ekuiper:2.4.2`，镜像内置 Kafka/InfluxDB sink 插件。
+1. 使用 `make docker` 构建自定义 eKuiper 镜像 `iotserver-ekuiper:2.4.5`，镜像内置 Kafka/InfluxDB sink 插件。
 2. `docker-compose.yml` 已设置 `KUIPER__BASIC__ENABLEPRIVATENET=true`，否则规则无法向私网 HTTP 地址推送。
 3. Kafka / InfluxDB 服务本身需要单独部署，并在资源里填写 **eKuiper 容器可达**的地址。
-4. 修改 eKuiper 插件后需要重新构建镜像；容器启动时会把插件复制到持久化插件目录，已存在同名插件不覆盖。
+4. 修改 eKuiper 插件后需要重新构建镜像；容器启动时会把内置插件同步到持久化插件目录。同名插件不覆盖，其他版本的同名 `.so` 移到 `.conflicts/` 备份，避免旧 ABI 插件与当前引擎混载；插件目录只读时只告警，不阻塞引擎启动。
 
 ## 已验证链路
 

@@ -7,7 +7,7 @@ UI_DST ?= cmd/iotserver-ui/build
 # 镜像地址：推送前用 make docker IMAGE=<你的仓库>/iotserver-core:v1.0 覆盖
 IMAGE ?= iotserver-core:v1.0
 # eKuiper 镜像：内置 Kafka / InfluxDB sink 插件（官方预编译插件下载 403，镜像内从源码编译）
-EKUIPER_IMAGE ?= iotserver-ekuiper:2.4.2
+EKUIPER_IMAGE ?= iotserver-ekuiper:2.4.5
 # 是否推送：PUSH=1 构建并推送（默认）；PUSH=0 只构建到本机，供 docker compose 直接使用
 PUSH ?= 1
 # 目标平台：部署机不是 amd64 时覆盖，例如 PLATFORM=linux/arm64

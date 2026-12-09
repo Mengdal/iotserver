@@ -63,7 +63,7 @@ export const RuleOptionsPanel: React.FC = () => (
         </Form.Item>
         <div className="rule-options-note rule-options-span-2">
           <Typography.Text type="secondary">
-            {t('当前 eKuiper 2.4.2 仅支持最大重试次数；重试间隔、最大间隔、退避系数由引擎版本决定。')}
+            {t('当前 eKuiper 仅支持最大重试次数；重试间隔、最大间隔、退避系数由引擎版本决定。')}
           </Typography.Text>
         </div>
       </div>

@@ -188,7 +188,7 @@ const Inspector: React.FC<InspectorProps> = ({
           <div className="fs-target-card">
             <div className="fs-target-card__dot" />
             <div>
-              <div className="fs-target-card__name">{t('本机 eKuiper 2.4.2')}</div>
+              <div className="fs-target-card__name">{t('本机 eKuiper')}</div>
               <div className="fs-target-card__hint">{t('演示模式：不会真正下发规则')}</div>
             </div>
           </div>
